@@ -1,0 +1,12 @@
+*.csv
+*.zip
+*.parquet
+*.h5
+*.pt
+*.pth
+data/
+dataset/
+models/
+.ipynb_checkpoints/
+*.log
+*.mp4

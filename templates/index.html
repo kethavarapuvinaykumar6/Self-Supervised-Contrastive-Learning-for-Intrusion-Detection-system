@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDS Dashboard | Intrusion Detection System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --success-color: #10b981;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0 30px 0;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary-color);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header-title p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.15);
+            border-radius: 20px;
+            color: var(--success-color);
+            font-weight: 500;
+        }
+
+        .status-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--success-color);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            color: var(--primary-color);
+        }
+
+        .upload-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .upload-desc {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .file-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .selected-file {
+            margin-top: 15px;
+            color: var(--success-color);
+            font-size: 14px;
+        }
+
+        .analyze-btn {
+            margin-top: 20px;
+            padding: 14px 40px;
+            background: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .analyze-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .analyze-btn:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-secondary);
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon.primary { background: rgba(99, 102, 241, 0.2); color: var(--primary-color); }
+        .stat-icon.danger { background: rgba(239, 68, 68, 0.2); color: var(--danger-color); }
+        .stat-icon.success { background: rgba(16, 185, 129, 0.2); color: var(--success-color); }
+        .stat-icon.warning { background: rgba(245, 158, 11, 0.2); color: var(--warning-color); }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 20px 24px;
+        }
+
+        /* Attack Types */
+        .attack-types {
+            list-style: none;
+        }
+
+        .attack-type-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .attack-type-item:last-child {
+            border-bottom: none;
+        }
+
+        .attack-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .attack-info {
+            flex: 1;
+        }
+
+        .attack-name {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .attack-count {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .attack-bar {
+            width: 100px;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .attack-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Top Threats */
+        .threat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .threat-item:last-child {
+            border-bottom: none;
+        }
+
+        .threat-rank {
+            width: 28px;
+            height: 28px;
+            background: var(--danger-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .threat-info {
+            flex: 1;
+        }
+
+        .threat-index {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .threat-score {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .threat-label {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .threat-label.attack {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger-color);
+        }
+
+        .threat-label.benign {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-color);
+        }
+
+        /* Error Message */
+        .error-msg {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            color: var(--danger-color);
+            display: none;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .main-content { margin-left: 70px; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <span class="logo-text">IDS Monitor</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="#" class="nav-link active" onclick="location.reload()">
+                    <i class="fas fa-upload"></i>
+                    <span>Upload Dataset</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" onclick="document.getElementById('results').scrollIntoView({behavior: 'smooth'})">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Results</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <header class="header">
+            <div class="header-title">
+                <h1>Intrusion Detection System</h1>
+                <p>Upload your network traffic dataset to detect intrusions</p>
+            </div>
+            <div class="status-badge">
+                <i class="fas fa-circle-check"></i>
+                System Ready
+            </div>
+        </header>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="upload-icon">
+                <i class="fas fa-cloud-upload-alt"></i>
+            </div>
+            <h2 class="upload-title">Upload Network Traffic Dataset</h2>
+            <p class="upload-desc">Select a CSV file containing network traffic data for intrusion detection</p>
+            
+            <div class="file-input-wrapper">
+                <input type="file" id="fileInput" class="file-input" accept=".csv">
+                <label for="fileInput" class="file-label">
+                    <i class="fas fa-folder-open"></i>
+                    Choose CSV File
+                </label>
+            </div>
+            
+            <div id="selectedFile" class="selected-file"></div>
+            
+            <button id="analyzeBtn" class="analyze-btn" onclick="analyzeDataset()">
+                <i class="fas fa-search"></i> Analyze for Intrusions
+            </button>
+
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p class="loading-text">Analyzing network traffic for intrusions...</p>
+            </div>
+
+            <div id="errorMsg" class="error-msg"></div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="results-section">
+            <h2 style="margin-bottom: 20px; font-size: 22px;">Analysis Results</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-network-wired"></i>
+                    </div>
+                    <div class="stat-value" id="totalPackets">0</div>
+                    <div class="stat-label">Total Packets Analyzed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon danger">
+                        <i class="fas fa-skull-crossbones"></i>
+                    </div>
+                    <div class="stat-value" id="attacksDetected">0</div>
+                    <div class="stat-label">Intrusions Detected</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value" id="benignTraffic">0</div>
+                    <div class="stat-label">Benign Traffic</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-value" id="attackRate">0%</div>
+                    <div class="stat-label">Attack Rate</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Attack Distribution -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Attack Type Distribution</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="attack-types" id="attackTypes">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Top Threats -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Top Threat Indicators</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="topThreats">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let selectedFileName = '';
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFileName = file.name;
+                document.getElementById('selectedFile').innerHTML = '<i class="fas fa-file-csv"></i> ' + file.name;
+                document.getElementById('analyzeBtn').style.display = 'inline-flex';
+                document.getElementById('errorMsg').style.display = 'none';
+            }
+        });
+
+        async function analyzeDataset() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showError('Please select a CSV file first');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('errorMsg').style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                } else if (data.success) {
+                    displayResults(data.results);
+                }
+            } catch (error) {
+                showError('Failed to analyze dataset: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function displayResults(results) {
+            // Hide upload section, show results
+            document.querySelector('.upload-section').style.display = 'none';
+            document.querySelector('.results-section').style.display = 'block';
+
+            // Update stats
+            document.getElementById('totalPackets').textContent = results.total_packets.toLocaleString();
+            document.getElementById('attacksDetected').textContent = results.attacks_detected.toLocaleString();
+            document.getElementById('benignTraffic').textContent = results.benign_traffic.toLocaleString();
+            document.getElementById('attackRate').textContent = results.attack_rate + '%';
+
+            
+
+            // Update attack distribution
+            const attackTypesEl = document.getElementById('attackTypes');
+
+                attackTypesEl.innerHTML = Object.entries(results.attack_distribution).map(([name, count]) => `
+                    <li class="attack-type-item">
+                        <div class="attack-info">
+                            <div class="attack-name">${name}</div>
+                            <div class="attack-count">${count} detections</div>
+                        </div>
+                    </li>
+                `).join('');
+            // Update top threats
+            const threatsEl = document.getElementById('topThreats');
+            threatsEl.innerHTML = results.threats.map((threat, idx) => `
+                <div class="threat-item">
+                    <div class="threat-rank">${idx + 1}</div>
+                      <div class="threat-info">
+                            <div class="threat-index">Packet #${threat.index}</div>
+
+                            <div style="font-weight:600; margin-top:4px;">
+                                ${threat.attack_type}
+                            </div>
+
+                            <div style="color:${
+                                threat.danger === 'Critical' ? '#ef4444' :
+                                threat.danger === 'High' ? '#f59e0b' :
+                                threat.danger === 'Medium' ? '#6366f1' :
+                                '#10b981'
+                            }; font-size:14px;">
+                                ${threat.danger} (${(threat.score * 100).toFixed(2)}%)
+                            </div>
+                        </div>
+                    <div class="threat-label ${threat.prediction.toLowerCase()}">${threat.prediction}</div>
+                </div>
+            `).join('');
+
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
